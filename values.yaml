@@ -1,0 +1,18 @@
+replicaCount: 2
+
+image:
+  repository: jamir123/payment-processor
+  tag: "v1.0.1"
+  pullPolicy: Always
+
+config:
+  bankEnv: "UAT"
+  defaultRail: "FEDWIRE"
+
+resources:
+  requests:
+    memory: "256Mi"
+    cpu: "200m"
+  limits:
+    memory: "512Mi"
+    cpu: "500m"

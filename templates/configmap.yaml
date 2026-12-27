@@ -1,0 +1,7 @@
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: payment-config
+data:
+  BANK_ENV: {{ .Values.config.bankEnv | quote }}
+  DEFAULT_RAIL: {{ .Values.config.defaultRail | quote }}
