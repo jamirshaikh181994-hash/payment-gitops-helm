@@ -18,6 +18,6 @@ resources:
     cpu: "500m"
 
 canary:
-  enabled: true
+  enabled: false
   weight: 10
   tag: "v1.0.4"
