@@ -2,7 +2,7 @@ replicaCount: 2
 
 image:
   repository: jamir123/payment-processor
-  tag: v1.0.3
+  tag: v1.0.4
   pullPolicy: Always
 
 config:
