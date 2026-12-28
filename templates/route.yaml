@@ -6,6 +6,13 @@ spec:
   to:
     kind: Service
     name: payment-processor
+    weight: {{ if .Values.canary.enabled }}{{ sub 100 .Values.canary.weight }}{{ else }}100{{ end }}
+  {{- if .Values.canary.enabled }}
+  alternateBackends:
+    - kind: Service
+      name: payment-processor-canary
+      weight: {{ .Values.canary.weight }}
+  {{- end }}
   port:
     targetPort: http
   tls:

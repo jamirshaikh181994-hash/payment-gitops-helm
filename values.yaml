@@ -16,3 +16,8 @@ resources:
   limits:
     memory: "512Mi"
     cpu: "500m"
+
+canary:
+  enabled: true
+  weight: 10
+  tag: "v1.0.4"
