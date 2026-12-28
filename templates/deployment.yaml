@@ -6,6 +6,7 @@ metadata:
     app: payment-processor
 spec:
   replicas: {{ .Values.replicaCount }}
+  progressDeadlineSeconds: 120
   strategy:
     type: RollingUpdate
     rollingUpdate:
@@ -19,6 +20,7 @@ spec:
       labels:
         app: payment-processor
     spec:
+      terminationGracePeriodSeconds: 30
       containers:
         - name: payment-processor
           image: "{{ .Values.image.repository }}:{{ .Values.image.tag }}"
@@ -29,6 +31,10 @@ spec:
           envFrom:
             - configMapRef:
                 name: payment-config
+          lifecycle:
+            preStop:
+              exec:
+                command: ["/bin/sh", "-c", "sleep 10"]
           resources:
             {{- toYaml .Values.resources | nindent 12 }}
           readinessProbe:

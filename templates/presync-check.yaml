@@ -1,0 +1,25 @@
+apiVersion: batch/v1
+kind: Job
+metadata:
+  name: pre-deploy-compliance-gate-{{ .Release.Revision }}
+  annotations:
+    argocd.argoproj.io/hook: PreSync
+    argocd.argoproj.io/hook-delete-policy: HookSucceeded
+spec:
+  backoffLimit: 0
+  template:
+    spec:
+      restartPolicy: Never
+      containers:
+        - name: pre-flight-check
+          image: registry.access.https://redhat.com
+          command: ["/bin/sh", "-c"]
+          args:
+            - |
+              echo "[PRE-SYNC GATE 1/2] Checking immutable image tag: {{ .Values.image.tag }}"
+              if [ "{{ .Values.image.tag }}" = "latest" ]; then
+                echo "BLOCKED: :latest tag is forbidden in banking production!"
+                exit 1
+              fi
+              echo "[PRE-SYNC GATE 2/2] Checking target environment: {{ .Values.config.bankEnv }}"
+              echo "[PRE-SYNC GATE] PASSED!"

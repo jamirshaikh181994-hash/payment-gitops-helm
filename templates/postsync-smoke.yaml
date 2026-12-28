@@ -1,0 +1,25 @@
+apiVersion: batch/v1
+kind: Job
+metadata:
+  name: post-deploy-smoke-test-{{ .Release.Revision }}
+  annotations:
+    argocd.argoproj.io/hook: PostSync
+    argocd.argoproj.io/hook-delete-policy: HookSucceeded
+spec:
+  backoffLimit: 1
+  template:
+    spec:
+      restartPolicy: Never
+      containers:
+        - name: smoke-tester
+          image: registry.access.https://redhat.com
+          command: ["/bin/sh", "-c"]
+          args:
+            - |
+              echo "[POST-SYNC CHECK 1/2] Verifying internal Service /health..."
+              curl -sf http://payment-processor:8080/health || exit 1
+              echo ""
+              echo "[POST-SYNC CHECK 2/2] Running synthetic FEDWIRE clearing check..."
+              curl -sf "http://payment-processor:8080/api/v1/pay?rail=FEDWIRE&amount=1.00&routingNumber=021000021" || exit 1
+              echo ""
+              echo "[POST-SYNC CHECK] PASSED: All smoke checks green!"
